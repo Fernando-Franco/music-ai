@@ -47,7 +47,50 @@ async function getSongById(spotifyId) {
 
 }
 
+async function searchSongs({
+    genre,
+    artist,
+    limit = 20
+}) {
+
+    const songs = await getSongs(1000)
+
+    let result = songs
+
+    if (genre) {
+
+        result = result.filter(song =>
+            song.genre &&
+            song.genre
+                .toLowerCase()
+                .includes(
+                    genre.toLowerCase()
+                )
+        )
+
+    }
+
+    if (artist) {
+
+        result = result.filter(song =>
+            song.artist &&
+            song.artist
+                .toLowerCase()
+                .includes(
+                    artist.toLowerCase()
+                )
+        )
+
+    }
+
+    return result.slice(
+        0,
+        Number(limit)
+    )
+}
+
 module.exports = {
     getSongs,
-    getSongById
+    getSongById,
+    searchSongs
 }

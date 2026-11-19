@@ -4,7 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev:users": "cd apps/users-api && npm run dev",
+    "dev:songs": "cd apps/songs-api && npm run dev",
+    "dev:recommender": "cd apps/recommender-api && npm run dev",
+    "dev": "concurrently \"npm run dev:users\" \"npm run dev:songs\" \"npm run dev:recommender\""
   },
   "keywords": [],
   "author": "",

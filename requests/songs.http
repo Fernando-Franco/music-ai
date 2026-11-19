@@ -1,7 +1,22 @@
-### Listar músicas
+### Todas
 GET http://localhost:3002/songs
 
 ###
 
-### Música específica
+### Buscar rap
+GET http://localhost:3002/songs/search/filter?genre=rap
+
+###
+
+### Buscar Eminem
+GET http://localhost:3002/songs/search/filter?artist=eminem
+
+###
+
+### Buscar rap limitando
+GET http://localhost:3002/songs/search/filter?genre=rap&limit=5
+
+###
+
+### Buscar por spotify id
 GET http://localhost:3002/songs/4xkOaSrkexMciUUogZKVTS

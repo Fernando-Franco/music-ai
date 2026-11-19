@@ -1,0 +1,7 @@
+### Recomendações Fernando
+GET http://localhost:3003/recommend/1
+
+###
+
+### Recomendações Ana
+GET http://localhost:3003/recommend/2
