@@ -15,3 +15,7 @@ GET http://localhost:3001/users/1/interactions
 
 ### Interações usuário 2
 GET http://localhost:3001/users/2/interactions
+
+###
+
+GET http://localhost:3001/interactions

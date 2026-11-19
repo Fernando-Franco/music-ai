@@ -1,6 +1,17 @@
 const express = require('express')
 const cors = require('cors')
 
+// Teste para ver os vetores
+// const TrainingService = require('./training/TrainingService')
+// const training = new TrainingService()
+// training
+//     .buildDataset()
+//     .then(dataset => {
+//         console.log( 'XS:', dataset.xs.length )
+//         console.log( 'YS:', dataset.ys.length )
+//     }).catch(console.error)
+// Teste para ver os vetores
+
 const recommendRoutes =
     require('./routes/recommendRoutes')
 
