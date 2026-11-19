@@ -1,0 +1,7 @@
+### Listar músicas
+GET http://localhost:3002/songs
+
+###
+
+### Música específica
+GET http://localhost:3002/songs/4xkOaSrkexMciUUogZKVTS

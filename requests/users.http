@@ -1,0 +1,12 @@
+### Listar usuários
+GET http://localhost:3001/users
+
+###
+
+### Usuário específico (implementaremos depois)
+GET http://localhost:3001/users/1
+
+###
+
+### Interações do usuário (implementaremos depois)
+GET http://localhost:3001/users/1/interactions
