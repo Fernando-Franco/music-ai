@@ -1,6 +1,7 @@
 const tf = require('@tensorflow/tfjs-node')
 const MetricLogger = require('./MetricLogger')
 const path = require('path')
+const SocketManager = require('../socket/SocketManager')
 
 class TrainingEngine {
 
@@ -61,6 +62,14 @@ class TrainingEngine {
                     (epoch, logs) => {
                         console.log('SALVANDO CSV')
                         logger.save(epoch + 1, logs.loss, logs.acc)
+
+                        SocketManager.emitTraining({
+                            epoch: epoch + 1,
+                            loss: logs.loss,
+                            accuracy:
+                                logs.acc ??
+                                logs.accuracy
+                        })
 
                         console.log(`Epoch ${epoch + 1}`)
                         console.log('Loss:', logs.loss)
