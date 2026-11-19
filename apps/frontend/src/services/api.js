@@ -1,0 +1,9 @@
+import axios from 'axios'
+
+export const api = axios.create({
+    baseURL: 'http://localhost:3003'
+})
+
+export const usersApi = axios.create({
+    baseURL: 'http://localhost:3001'
+})
