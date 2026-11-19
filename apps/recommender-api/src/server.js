@@ -12,6 +12,12 @@ const cors = require('cors')
 //     }).catch(console.error)
 // Teste para ver os vetores
 
+// Teste Treinamento
+// const TrainingService = require('./training/TrainingService')
+// const training = new TrainingService()
+// training.train()
+// Teste Treinamento
+
 const recommendRoutes =
     require('./routes/recommendRoutes')
 

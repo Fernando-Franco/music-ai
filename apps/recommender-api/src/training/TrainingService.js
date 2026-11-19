@@ -1,6 +1,7 @@
 const axios = require('axios')
 const ContextBuilder = require('./ContextBuilder')
 const TrainingDatasetBuilder = require('./TrainingDatasetBuilder')
+const TrainingEngine = require('./TrainingEngine')
 
 class TrainingService {
 
@@ -26,19 +27,25 @@ class TrainingService {
         } = await this.loadData()
 
         const context = new ContextBuilder()
-            .build( users, songs )
+            .build(users, songs)
 
         const dataset = new TrainingDatasetBuilder()
-                .build({
-                    users,
-                    songs,
-                    interactions,
-                    context
-                })
+            .build({
+                users,
+                songs,
+                interactions,
+                context
+            })
 
-        console.log( JSON.stringify( dataset, null, 2) )
+        console.log(JSON.stringify(dataset, null, 2))
 
         return dataset
+    }
+
+    async train() {
+        const dataset = await this.buildDataset()
+        const trainer = new TrainingEngine()
+        await trainer.train( dataset )
     }
 }
 
