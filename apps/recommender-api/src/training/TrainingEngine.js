@@ -89,7 +89,7 @@ class TrainingEngine {
             '../../models/recommender-model/model.json'
         )
 
-        return tf.loadLayersModel( `file://${modelPath}` )
+        return tf.loadLayersModel(`file://${modelPath}`)
     }
 }
 

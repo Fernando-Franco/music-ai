@@ -46,20 +46,28 @@ class TrainingService {
     }
 
     async train() {
-
         const dataset = await this.buildDataset()
         const trainer = new TrainingEngine()
 
         this.model = await trainer.train(dataset)
         await trainer.saveModel(this.model)
-        
+
         const ModelInfoService = require('../services/ModelInfoService')
 
         new ModelInfoService().write({
-                trained: true,
-                lastTraining: new Date().toISOString()
-            })
+            trained: true,
+            lastTraining: new Date().toISOString()
+        })
 
+        return this.model
+    }
+
+    async getModel() {
+        if (this.model)
+            return this.model
+
+        const trainer = new TrainingEngine()
+        this.model = await trainer.loadModel()
         return this.model
     }
 }

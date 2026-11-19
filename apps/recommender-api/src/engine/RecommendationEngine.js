@@ -1,3 +1,4 @@
+const PredictionEngine = require('./PredictionEngine')
 /**
  * ====================================================
  * Normalização
@@ -29,7 +30,6 @@ class RecommendationEngine {
      * 0.0 -> sem relação
      */
     cosineSimilarity(a, b) {
-
         let dot = 0
         let normA = 0
         let normB = 0
@@ -40,10 +40,7 @@ class RecommendationEngine {
             normB += b[i] * b[i]
         }
 
-        return dot / (
-            Math.sqrt(normA) *
-            Math.sqrt(normB)
-        )
+        return dot / ( Math.sqrt(normA) * Math.sqrt(normB) )
     }
 
     /**
@@ -61,8 +58,22 @@ class RecommendationEngine {
      * [0.45,0.52,0.50]
      */
     encodeUser(user) {
-
         return [
+            /**
+                     * ====================================================
+                     * Idade
+                     * ====================================================
+                     *
+                     * Durante o treinamento:
+                     *
+                     * minAge = 22
+                     * maxAge = 39
+                     *
+                     * Estamos usando uma normalização simples
+                     * para manter o mesmo número de features.
+                     */
+            normalize(user.age, 18, 100),
+
             normalize(user.valence, 0, 10),
             normalize(user.arousal, 0, 10),
             normalize(user.dominance, 0, 10)
@@ -75,7 +86,6 @@ class RecommendationEngine {
      * ====================================================
      */
     encodeSong(song) {
-
         return [
             normalize(song.valence, 0, 10),
             normalize(song.arousal, 0, 10),
@@ -89,19 +99,39 @@ class RecommendationEngine {
      * ====================================================
      */
     recommend(user, songs, limit = 10) {
-
         const userVector = this.encodeUser(user)
         return songs.map(song => {
-                const songVector = this.encodeSong(song)
-                return {
-                    ...song,
-                    score: this.cosineSimilarity(
-                        userVector,
-                        songVector
-                    )
-                }
+            const songVector = this.encodeSong(song)
+            return {
+                ...song,
+                score: this.cosineSimilarity(
+                    userVector,
+                    songVector
+                )
+            }
+        })
+            .sort((a, b) => b.score - a.score)
+            .slice(0, limit)
+    }
+
+    recommendWithModel(model, user, songs, limit = 10) {
+        const predictor = new PredictionEngine()
+        const userVector = this.encodeUser(user)
+
+        return songs.map(song => {
+            const songVector = this.encodeSong(song)
+            //console.log('USER VECTOR:', userVector.length )
+            //console.log( 'SONG VECTOR:', songVector.length )
+
+            const score = predictor.predict({
+                model,
+                userVector,
+                songVector
             })
-            .sort( (a, b) => b.score - a.score )
+
+            return { ...song, score }
+        })
+            .sort((a, b) => b.score - a.score)
             .slice(0, limit)
     }
 }
