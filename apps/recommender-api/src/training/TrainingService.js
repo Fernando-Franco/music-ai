@@ -4,6 +4,9 @@ const TrainingDatasetBuilder = require('./TrainingDatasetBuilder')
 const TrainingEngine = require('./TrainingEngine')
 
 class TrainingService {
+    constructor() {
+        this.model = null
+    }
 
     async loadData() {
 
@@ -43,9 +46,21 @@ class TrainingService {
     }
 
     async train() {
+
         const dataset = await this.buildDataset()
         const trainer = new TrainingEngine()
-        await trainer.train( dataset )
+
+        this.model = await trainer.train(dataset)
+        await trainer.saveModel(this.model)
+        
+        const ModelInfoService = require('../services/ModelInfoService')
+
+        new ModelInfoService().write({
+                trained: true,
+                lastTraining: new Date().toISOString()
+            })
+
+        return this.model
     }
 }
 

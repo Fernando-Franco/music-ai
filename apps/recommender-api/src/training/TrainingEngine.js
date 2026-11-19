@@ -1,4 +1,6 @@
 const tf = require('@tensorflow/tfjs-node')
+const MetricLogger = require('./MetricLogger')
+const path = require('path')
 
 class TrainingEngine {
 
@@ -48,22 +50,47 @@ class TrainingEngine {
             metrics: ['accuracy']
         })
 
-        await model.fit( xs, ys, {
-                epochs: 30,
-                callbacks: {
-                    onEpochEnd:
-                        ( epoch, logs ) => {
-                            console.log( `Epoch ${ epoch + 1 }` )
-                            console.log( 'Loss:', logs.loss )
-                            console.log( 'Accuracy:', logs.acc )
-                        }
-                }
+        console.log('LIMPANDO CSV')
+        const logger = new MetricLogger()
+        logger.clear()
+
+        await model.fit(xs, ys, {
+            epochs: 30,
+            callbacks: {
+                onEpochEnd:
+                    (epoch, logs) => {
+                        console.log('SALVANDO CSV')
+                        logger.save(epoch + 1, logs.loss, logs.acc)
+
+                        console.log(`Epoch ${epoch + 1}`)
+                        console.log('Loss:', logs.loss)
+                        console.log('Accuracy:', logs.acc)
+                    }
+
             }
+        }
         )
 
         return model
     }
 
+    async saveModel(model) {
+        const modelPath = path.resolve(
+            __dirname,
+            '../../models/recommender-model'
+        )
+
+        await model.save(`file://${modelPath}`)
+    }
+
+    async loadModel() {
+        const modelPath = path.resolve(
+            __dirname,
+            '../../models/recommender-model/model.json'
+        )
+
+        return tf.loadLayersModel( `file://${modelPath}` )
+    }
 }
 
 module.exports = TrainingEngine

@@ -13,6 +13,7 @@
     "@tensorflow/tfjs-node": "^4.22.0",
     "axios": "^1.21.1",
     "cors": "^2.8.6",
+    "csv-parser": "^3.2.1",
     "express": "^5.3.0"
   }
 }

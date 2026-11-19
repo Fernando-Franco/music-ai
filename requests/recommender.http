@@ -5,3 +5,17 @@ GET http://localhost:3003/recommend/1
 
 ### Recomendações Ana
 GET http://localhost:3003/recommend/2
+
+###
+
+### Treinar Modelo
+POST http://localhost:3003/recommend/train
+
+###
+
+### Métricas
+GET http://localhost:3003/recommend/metrics
+
+###
+
+GET http://localhost:3003/recommend/status
