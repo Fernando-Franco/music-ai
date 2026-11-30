@@ -13,7 +13,7 @@ import {
     api,
     usersApi
 }
-from './services/api'
+    from './services/api'
 
 function App() {
 
@@ -51,7 +51,7 @@ function App() {
         socket.on(
             'training-update',
             data => {
-
+                console.log('SOCKET RECEBIDO',data)
                 setMetrics(current => [
                     ...current,
                     data
@@ -121,14 +121,30 @@ function App() {
 
     async function recommend() {
 
-        const response =
-            await api.get(
-                `/recommend/${selectedUser}`
+        try {
+
+            const response =
+                await api.get(
+                    `/recommend/${selectedUser}`
+                )
+
+            console.log(
+                'API RESPONSE',
+                response.data
             )
 
-        setRecommendations(
-            response.data
-        )
+            setRecommendations(
+                response.data
+            )
+
+        } catch (error) {
+
+            console.error(
+                'ERRO RECOMMEND',
+                error
+            )
+
+        }
 
     }
 

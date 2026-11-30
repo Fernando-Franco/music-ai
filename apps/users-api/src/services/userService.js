@@ -22,7 +22,9 @@ async function getUsers() {
                     age: Number(row.age),
                     valence: Number(row.valence),
                     arousal: Number(row.arousal),
-                    dominance: Number(row.dominance)
+                    dominance: Number(row.dominance),
+                    likedGenres: row.likedGenres,
+                    blockedGenres:row.blockedGenres
                 })
 
             })

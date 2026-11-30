@@ -40,7 +40,7 @@ async function getSongs(limit = 100) {
 }
 
 async function getSongById(spotifyId) {
-    const songs = await getSongs(100)
+    const songs = await getSongs(0)
     return songs.find(song =>
         song.spotifyId === spotifyId
     )

@@ -40,7 +40,81 @@ class RecommendationEngine {
             normB += b[i] * b[i]
         }
 
-        return dot / ( Math.sqrt(normA) * Math.sqrt(normB) )
+        return dot / (Math.sqrt(normA) * Math.sqrt(normB))
+    }
+
+    /**
+     * ====================================================
+     * Gênero permitido?
+     * ====================================================
+     *
+     * blockedGenres=funk
+     *
+     * bloqueia:
+     *
+     * funk
+     * brazilian funk
+     * funk carioca
+     */
+    genreAllowed(user, song) {
+        const genre = (song.genre || '').toLowerCase()
+        const blockedGenres = (user.blockedGenres || '')
+            .toLowerCase()
+            .split(',')
+            .map(item =>
+                item.trim()
+            )
+
+        return !blockedGenres.some(blocked => genre.includes(blocked)
+        )
+    }
+
+    /**
+     * ====================================================
+     * Gênero preferido?
+     * ====================================================
+     *
+     * likedGenres=rock
+     *
+     * combina:
+     *
+     * alternative rock
+     * indie rock
+     * hard rock
+     */
+    genreLiked(
+        user,
+        song
+    ) {
+
+        const genre = (song.genre || '').toLowerCase()
+        const liked = (user.likedGenres || '').toLowerCase()
+
+        if (liked === '*') {
+            return true
+        }
+
+        const likedGenres = liked
+            .split(',')
+            .map(item =>
+                item.trim()
+            )
+
+        return likedGenres.some(item => genre.includes(item)
+        )
+    }
+
+    /**
+     * ====================================================
+     * 📌 Boost por preferência
+     * ====================================================
+     */
+    genreBoost(user, song) {
+        if (this.genreLiked(user, song)) {
+            return 0.15
+        }
+
+        return 0
     }
 
     /**
@@ -100,39 +174,79 @@ class RecommendationEngine {
      */
     recommend(user, songs, limit = 10) {
         const userVector = this.encodeUser(user)
-        return songs.map(song => {
+        const candidates = this.retrieveCandidates(user, songs, 1000)
+
+        return candidates.map(song => {
             const songVector = this.encodeSong(song)
-            return {
-                ...song,
-                score: this.cosineSimilarity(
-                    userVector,
-                    songVector
-                )
-            }
-        })
-            .sort((a, b) => b.score - a.score)
-            .slice(0, limit)
-    }
 
-    recommendWithModel(model, user, songs, limit = 10) {
-        const predictor = new PredictionEngine()
-        const userVector = this.encodeUser(user)
+            console.log('CANDIDATES recommend:',candidates.length)
 
-        return songs.map(song => {
-            const songVector = this.encodeSong(song)
-            //console.log('USER VECTOR:', userVector.length )
-            //console.log( 'SONG VECTOR:', songVector.length )
-
-            const score = predictor.predict({
-                model,
-                userVector,
-                songVector
-            })
+            let score = this.cosineSimilarity(userVector, songVector)
+            score += this.genreBoost(user, song)
 
             return { ...song, score }
         })
             .sort((a, b) => b.score - a.score)
             .slice(0, limit)
+    }
+
+
+    recommendWithModel(model,user,songs,limit = 10) {
+        const predictor = new PredictionEngine()
+        const userVector = this.encodeUser(user)
+        
+        const candidates = this.retrieveCandidates(user,songs,1000)
+        console.log(
+        'CANDIDATES recommendWithModel:',
+        candidates.length
+    )
+        return candidates.map(song => {
+                const songVector = this.encodeSong(song)
+
+                let score = predictor.predict({ model, userVector, songVector })
+                score += this.genreBoost(user,song)
+                score = Math.min(score, 1)
+
+                return {...song,score}
+
+            })
+            .sort((a, b) =>b.score - a.score)
+            .slice(0, limit)
+    }
+
+    retrieveCandidates(user, songs, limit = 1000) {
+            console.log(
+        'USER:',
+        user.name
+    )
+
+    console.log(
+        'LIKED:',
+        user.likedGenres
+    )
+
+    console.log(
+        'BLOCKED:',
+        user.blockedGenres
+    )
+
+    console.log(
+        'SONGS TOTAL:',
+        songs.length
+    )
+        let result = songs
+            .filter(song =>
+                this.genreAllowed(user, song))
+            .sort((a, b) => {
+                const scoreA = this.genreLiked(user, a) ? 1 : 0
+                const scoreB = this.genreLiked(user, b) ? 1 : 0
+                return scoreB - scoreA
+            })
+            .slice(0, limit)
+
+            console.log('SONGS FILTRADAS:',result.length)
+
+        return result    
     }
 }
 
