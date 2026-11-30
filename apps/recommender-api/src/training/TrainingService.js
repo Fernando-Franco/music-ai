@@ -40,7 +40,7 @@ class TrainingService {
                 context
             })
 
-        console.log(JSON.stringify(dataset, null, 2))
+        //console.log(JSON.stringify(dataset, null, 2))
 
         return dataset
     }

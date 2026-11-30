@@ -55,30 +55,32 @@ class TrainingEngine {
         const logger = new MetricLogger()
         logger.clear()
 
+        let bestAccuracy = 0
+        const losses = []
         await model.fit(xs, ys, {
             epochs: 30,
             callbacks: {
-                onEpochEnd:
-                    (epoch, logs) => {
-                        console.log('SALVANDO CSV')
-                        logger.save(epoch + 1, logs.loss, logs.acc)
+                onEpochEnd: (epoch,logs) => {
 
-                        SocketManager.emitTraining({
-                            epoch: epoch + 1,
-                            loss: logs.loss,
-                            accuracy:
-                                logs.acc ??
-                                logs.accuracy
-                        })
+                    console.log('LOGS:',logs)
+                    const accuracy =  Number((logs.acc ?? logs.accuracy ?? 0 ).toFixed(4))
 
-                        console.log(`Epoch ${epoch + 1}`)
-                        console.log('Loss:', logs.loss)
-                        console.log('Accuracy:', logs.acc)
-                    }
+                    bestAccuracy = Math.max( bestAccuracy, accuracy )
+                    losses.push( logs.loss )
 
+                    const movingLoss = losses.reduce( (acc, current) => acc + current,  0 ) / losses.length
+                    logger.save( epoch + 1, logs.loss, accuracy )
+
+                    SocketManager.emitTraining({
+                        epoch: epoch + 1,
+                        loss: Number( logs.loss.toFixed(4) ),
+                        accuracy: Number( accuracy.toFixed(4) ),
+                        bestAccuracy: Number( bestAccuracy.toFixed(4) ),
+                        movingLoss: Number( movingLoss.toFixed(4) )
+                    })
+                }
             }
-        }
-        )
+        })
 
         return model
     }
